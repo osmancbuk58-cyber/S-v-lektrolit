@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Pediatrik sıvı & elektrolit hesap aracı">
+<title>Sıvı · Cep</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c232c;
+    --border: #2a3038;
+    --border-strong: #3a424c;
+    --text: #e6edf3;
+    --text-mute: #8b949e;
+    --text-dim: #6e7681;
+    --accent: #7ee2c1;
+    --accent-dim: #4d9b86;
+    --warn: #d4a574;
+    --crit: #e06c75;
+    --info: #79c0ff;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .header-inner { max-width: 880px; margin: 0 auto; padding: 14px 16px 0; }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand-mark {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-mark::before { content: '▍'; margin-right: 6px; color: var(--accent); }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.18s ease-out; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .card-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 480px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-full { grid-column: 1 / -1; }
+
+  label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.03em;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .unit { font-size: 10px; color: var(--text-dim); }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent-dim);
+    background: var(--bg-elev-2);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .seg {
+    display: flex;
+    gap: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+
+  .seg-btn {
+    background: none;
+    border: none;
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 1;
+    min-width: max-content;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-elev-2);
+    color: var(--accent);
+  }
+
+  .result {
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 12px;
+  }
+
+  .result-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .result-value.warn { color: var(--warn); }
+  .result-value.crit { color: var(--crit); }
+  .result-value.mute { color: var(--text-mute); font-size: 16px; }
+
+  .result-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  .interp {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent-dim);
+    background: var(--bg-elev-2);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .interp.warn { border-left-color: var(--warn); }
+  .interp.crit { border-left-color: var(--crit); }
+  .interp.info { border-left-color: var(--info); }
+
+  .interp-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .interp.warn .interp-tag { color: var(--warn); }
+  .interp.crit .interp-tag { color: var(--crit); }
+  .interp.info .interp-tag { color: var(--info); }
+
+  .interp-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .ref-table th, .ref-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ref-table th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ref-table td:first-child {
+    font-family: var(--mono);
+    color: var(--text-mute);
+  }
+
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  .foot {
+    text-align: center;
+    padding: 24px 16px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .btn-reset {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-reset:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .ref-cite {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .notice {
+    padding: 10px 12px;
+    background: rgba(212, 165, 116, 0.08);
+    border: 1px solid rgba(212, 165, 116, 0.25);
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--warn);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .notice.crit {
+    background: rgba(224, 108, 117, 0.08);
+    border-color: rgba(224, 108, 117, 0.25);
+    color: var(--crit);
+  }
+
+  .notice strong { color: var(--text); font-weight: 600; }
+
+  .table-result {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .table-result th, .table-result td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-result th {
+    font-size: 10.5px;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .table-result td.val {
+    color: var(--accent);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .table-result tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">sıvı · cep</span>
+      <span class="brand-sub">v0.1 / pediatri</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="idame">İdame</button>
+      <button class="tab" data-tab="defisit">Defisit</button>
+      <button class="tab" data-tab="sok">Şok</button>
+      <button class="tab" data-tab="hiperna">Hiper Na</button>
+      <button class="tab" data-tab="hipona">Hipo Na</button>
+      <button class="tab" data-tab="k">K</button>
+      <button class="tab" data-tab="mgcap">Mg / Ca / P</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== İDAME ========== -->
+  <section class="panel active" id="panel-idame">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">İdame Sıvı — Holliday-Segar</div>
+        <span class="card-tag">4-2-1</span>
+      </div>
+      <p class="card-desc">Standart pediatrik idame sıvı hesabı. Genel kural: kilo basamaklarına göre saatlik ve günlük dağılım.</p>
+      <div class="formula">≤10 kg: 4 mL/kg/sa · 10–20 kg: 40 + 2/kg · &gt;20 kg: 60 + 1/kg (sa)</div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Kilo <span class="unit">kg</span></label>
+          <input type="number" step="any" id="id-kg" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Ek faktör <span class="unit">opsiyonel</span></label>
+          <select id="id-ek">
+            <option value="1">Yok (rutin)</option>
+            <option value="1.1">Ateş (+%10/°C)</option>
+            <option value="1.12">Takipne hafif (+%12)</option>
+            <option value="1.25">Açık yara/yanık (+%25)</option>
+            <option value="0.7">Restriksiyon (−%30)</option>
+            <option value="0.5">Ağır restriksiyon (−%50)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" id="id-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">Saatlik</span>
+          <span class="result-value" id="id-hour">—</span>
+          <span class="result-sub">mL/sa</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Günlük</span>
+          <span class="result-value mute" id="id-day">—</span>
+          <span class="result-sub">mL/24h</span>
+        </div>
+        <div class="interp">
+          <div class="interp-tag">Döküm</div>
+          <div class="interp-text" id="id-breakdown">—</div>
+        </div>
+        <div class="interp info" id="id-fluid-tip">
+          <div class="interp-tag">Sıvı tipi</div>
+          <div class="interp-text">Modern pediatri (2018 AAP): <strong>izotonik</strong> sıvı tercih edilir (%0.9 NaCl veya İsolyte-P/dengeli solüsyon). Hipotonik sıvılar (%0.45 NaCl, D5 ¼) hospitalize çocukta <strong>hiponatremi riski</strong>. K eklemeden önce idrar çıkışı + serum K teyidi.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetIdame()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">Holliday MA, Segar WE. Pediatrics 1957. Maks rutin idame ~100 mL/sa (2400 mL/gün). AAP Clinical Practice Guideline 2018 — isotonic IV fluids.</div>
+    </div>
+  </section>
+
+  <!-- ========== DEFİSİT ========== -->
+  <section class="panel" id="panel-defisit">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Dehidratasyon Defisiti</div>
+        <span class="card-tag">Replasman</span>
+      </div>
+      <p class="card-desc">Klinik tahmine göre defisit. İdame ile toplanır. <strong>İzonatremide 24 saat</strong>, <strong>hipernatremide 48–72 saat</strong> içinde verilir.</p>
+      <div class="formula">Defisit (mL) = kilo × %dehid × 10</div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Kilo <span class="unit">kg</span></label>
+          <input type="number" step="any" id="df-kg" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Dehidratasyon</label>
+          <select id="df-pct">
+            <option value="3">%3 (hafif, başlangıç)</option>
+            <option value="5" selected>%5 (klinik bulgu +)</option>
+            <option value="7">%7 (orta)</option>
+            <option value="10">%10 (ağır, takipne/taşikardi)</option>
+            <option value="12">%12 (şok eşiği)</option>
+            <option value="15">%15 (şok)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Süre</label>
+          <select id="df-hours">
+            <option value="24" selected>24 saat (izo Na)</option>
+            <option value="48">48 saat (hiper Na)</option>
+            <option value="72">72 saat (ağır hiper Na, ≥170)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>İdame ekle</label>
+          <select id="df-add-idame">
+            <option value="1" selected>Evet</option>
+            <option value="0">Hayır (sadece defisit)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" id="df-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">Toplam defisit</span>
+          <span class="result-value mute" id="df-total">—</span>
+          <span class="result-sub">mL</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Saatlik akış</span>
+          <span class="result-value" id="df-rate">—</span>
+          <span class="result-sub">mL/sa</span>
+        </div>
+        <div class="interp" id="df-interp">
+          <div class="interp-tag" id="df-interp-tag">Plan</div>
+          <div class="interp-text" id="df-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetDefisit()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">Replasman planı klinik duruma + serum Na'ya göre. Şok varsa önce bolus, sonra defisit. Hipernatremide hızlı düzeltme = beyin ödemi. Sıvı tipi izotonik tercih.</div>
+    </div>
+  </section>
+
+  <!-- ========== ŞOK ========== -->
+  <section class="panel" id="panel-sok">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Şok Bolusu</div>
+        <span class="card-tag">Hipovolemik / Septik</span>
+      </div>
+      <p class="card-desc">Hipovolemik/septik şokta sıvı resüsitasyonu. <strong>İzotonik kristaloid</strong> (%0.9 NaCl veya RL/İsolyte). Bolus sonrası yeniden değerlendir.</p>
+      <div class="formula">Bolus = kilo × mL/kg · 5–20 dakikada (push-pull veya basınçlı)</div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Kilo <span class="unit">kg</span></label>
+          <input type="number" step="any" id="sk-kg" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Bolus hacmi</label>
+          <select id="sk-vol">
+            <option value="10">10 mL/kg (kardiyak/YD/CHD)</option>
+            <option value="20" selected>20 mL/kg (standart)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" id="sk-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">Bolus hacmi</span>
+          <span class="result-value" id="sk-bolus">—</span>
+          <span class="result-sub">mL</span>
+        </div>
+        <table class="table-result" id="sk-table" style="margin-top:12px;">
+          <thead>
+            <tr><th>Bolus</th><th>Kümülatif (mL)</th><th>Kümülatif (mL/kg)</th></tr>
+          </thead>
+          <tbody id="sk-tbody"></tbody>
+        </table>
+        <div class="interp warn">
+          <div class="interp-tag">60 mL/kg sınırı</div>
+          <div class="interp-text">Septik şokta 40–60 mL/kg kristaloid sonrası persiste hipotansiyon/perfüzyon kötülüğü → <strong>vazoaktif/inotrop başla</strong> (adrenalin tercih, dopamin alternatif). Akciğer ödemi/hepatomegali çıkarsa daha erken dur. PALS 2020 + Surviving Sepsis çocuk 2020.</div>
+        </div>
+        <div class="interp info">
+          <div class="interp-tag">Özel durumlar</div>
+          <div class="interp-text">DKA'da bolus 10 mL/kg, beyin ödemi riski (toplam ilk saat ≤20 mL/kg). Kardiyak hasta / şüpheli miyokardit → 5–10 mL/kg yavaş ve yeniden değerlendir. Yenidoğanda da 10 mL/kg.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetSok()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HİPER Na ========== -->
+  <section class="panel" id="panel-hiperna">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hipernatremi Düzeltme</div>
+        <span class="card-tag">Adrogue-Madias</span>
+      </div>
+      <p class="card-desc">Tek litre infüzatın serum Na'sını ne kadar düşüreceğini hesaplar. Bilinen yöntem.</p>
+      <div class="formula">ΔNa per 1L = (Na<sub>infüzat</sub> − Na<sub>serum</sub>) / (TBW + 1)</div>
+
+      <div class="notice crit">
+        <strong>Maks düşüş 10–12 mEq/L/24h.</strong> Akut hipernatremi (&lt;48h) varsa daha hızlı düzeltilebilir; kronik (&gt;48h) ise ağır kısıtla. Hızlı düşme → <strong>beyin ödemi</strong>. 4–6 saatte bir Na kontrolü.
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Kilo <span class="unit">kg</span></label>
+          <input type="number" step="any" id="hn-kg" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Yaş grubu <span class="unit">TBW için</span></label>
+          <select id="hn-age">
+            <option value="0.75">Yenidoğan (×0.75)</option>
+            <option value="0.7">Süt çocuğu (×0.70)</option>
+            <option value="0.6" selected>Çocuk / adolesan (×0.60)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Serum Na <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="hn-serum" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Hedef Na düşüşü <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="hn-hedef" value="10" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>İnfüzat</label>
+          <select id="hn-inf">
+            <option value="0">D5W (Na 0)</option>
+            <option value="34">D5 %0.2 NaCl (Na 34)</option>
+            <option value="77" selected>D5 %0.45 NaCl (Na 77)</option>
+            <option value="154">%0.9 NaCl (Na 154)</option>
+            <option value="-1">Diğer / manuel</option>
+          </select>
+        </div>
+        <div class="field" id="hn-manual-wrap" style="display:none;">
+          <label>Manuel Na <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="hn-manual" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Süre <span class="unit">saat</span></label>
+          <select id="hn-sure">
+            <option value="8">8 saat</option>
+            <option value="12">12 saat</option>
+            <option value="24" selected>24 saat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" id="hn-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">ΔNa / 1L infüzat</span>
+          <span class="result-value mute" id="hn-delta">—</span>
+          <span class="result-sub">mEq/L</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Gerekli hacim</span>
+          <span class="result-value" id="hn-vol">—</span>
+          <span class="result-sub">mL</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Akış hızı</span>
+          <span class="result-value" id="hn-rate">—</span>
+          <span class="result-sub">mL/sa</span>
+        </div>
+        <div class="interp" id="hn-interp">
+          <div class="interp-tag" id="hn-interp-tag">Plan</div>
+          <div class="interp-text" id="hn-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetHiperna()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">Adrogue HJ, Madias NE. NEJM 2000. Formül ilk litre tahminidir; her litre verdikçe etki azalır. Devam eden serbest su kaybını ekle (DI, fototerapi, ateş). 4–6 saatte Na ile doğrula.</div>
+    </div>
+  </section>
+
+  <!-- ========== HİPO Na ========== -->
+  <section class="panel" id="panel-hipona">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hiponatremi Düzeltme</div>
+        <span class="card-tag">Akut & Kronik</span>
+      </div>
+
+      <div class="seg" id="hp-seg">
+        <button class="seg-btn active" data-mode="akut">Akut / Semptomatik</button>
+        <button class="seg-btn" data-mode="kronik">Kronik / Asemptomatik</button>
+      </div>
+
+      <!-- AKUT -->
+      <div id="hp-akut">
+        <p class="card-desc">Nöbet, koma, ağır letarji → <strong>%3 NaCl bolus</strong>. Beklenen Na yükselişi: 2–4 mEq/L (semptomları kırmak için yeterli).</p>
+        <div class="formula">%3 NaCl bolus = 3–5 mL/kg · 10–20 dakikada · maks 100 mL</div>
+
+        <div class="notice">
+          Hedef: semptom geçene kadar (bilinç açılma, nöbet durması), genelde Na ~3–5 mEq/L yükselince. Sonra <strong>kronik aşamaya geç</strong>.
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Kilo <span class="unit">kg</span></label>
+            <input type="number" step="any" id="hp-akut-kg" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Doz <span class="unit">mL/kg</span></label>
+            <select id="hp-akut-doz">
+              <option value="3" selected>3 mL/kg</option>
+              <option value="4">4 mL/kg</option>
+              <option value="5">5 mL/kg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result" id="hp-akut-result" style="display:none;">
+          <div class="result-row">
+            <span class="result-label">%3 NaCl bolus</span>
+            <span class="result-value" id="hp-akut-vol">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">İçeriği</span>
+            <span class="result-value mute" id="hp-akut-na">—</span>
+            <span class="result-sub">mEq Na</span>
+          </div>
+          <div class="interp">
+            <div class="interp-tag">Hazırlık</div>
+            <div class="interp-text">
+              %3 NaCl elinizde yoksa: <strong>%0.9 NaCl 100 mL + %20 NaCl 20 mL</strong> ≈ %3.16 (yaklaşık). Veya 100 mL %0.9 NaCl'den 16 mL çek, yerine 16 mL %20 NaCl ekle.
+            </div>
+          </div>
+          <div class="interp warn">
+            <div class="interp-tag">Tekrar</div>
+            <div class="interp-text">Semptom devam ederse 1–2 kez daha tekrarlanabilir. Toplam <strong>maks 8–10 mEq/L</strong> yükselişi geçme. Bolus arası 10 dakika.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KRONİK -->
+      <div id="hp-kronik" style="display:none;">
+        <p class="card-desc">Asemptomatik kronik hiponatremi → <strong>yavaş düzeltme</strong>. Adrogue-Madias mantığıyla planlanır.</p>
+        <div class="formula">ΔNa per 1L = (Na<sub>infüzat</sub> − Na<sub>serum</sub>) / (TBW + 1)</div>
+
+        <div class="notice crit">
+          <strong>Maks yükseliş 8 mEq/L/24h.</strong> Hızlı düzeltme → <strong>osmotik demiyelinizasyon sendromu (ODS)</strong>. Özellikle malnütrisyon, hipoK, alkolizm zemininde risk yüksek.
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Kilo <span class="unit">kg</span></label>
+            <input type="number" step="any" id="hp-kr-kg" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Yaş <span class="unit">TBW</span></label>
+            <select id="hp-kr-age">
+              <option value="0.75">Yenidoğan (×0.75)</option>
+              <option value="0.7">Süt çocuğu (×0.70)</option>
+              <option value="0.6" selected>Çocuk (×0.60)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Serum Na <span class="unit">mEq/L</span></label>
+            <input type="number" step="any" id="hp-kr-serum" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Hedef yükseliş <span class="unit">mEq/L</span></label>
+            <input type="number" step="any" id="hp-kr-hedef" value="6" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>İnfüzat</label>
+            <select id="hp-kr-inf">
+              <option value="154">%0.9 NaCl (Na 154)</option>
+              <option value="513" selected>%3 NaCl (Na 513)</option>
+              <option value="-1">Diğer / manuel</option>
+            </select>
+          </div>
+          <div class="field" id="hp-kr-manual-wrap" style="display:none;">
+            <label>Manuel Na <span class="unit">mEq/L</span></label>
+            <input type="number" step="any" id="hp-kr-manual" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Süre <span class="unit">saat</span></label>
+            <select id="hp-kr-sure">
+              <option value="12">12 saat</option>
+              <option value="24" selected>24 saat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result" id="hp-kr-result" style="display:none;">
+          <div class="result-row">
+            <span class="result-label">ΔNa / 1L</span>
+            <span class="result-value mute" id="hp-kr-delta">—</span>
+            <span class="result-sub">mEq/L</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Gerekli hacim</span>
+            <span class="result-value" id="hp-kr-vol">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Akış</span>
+            <span class="result-value" id="hp-kr-rate">—</span>
+            <span class="result-sub">mL/sa</span>
+          </div>
+          <div class="interp" id="hp-kr-interp">
+            <div class="interp-tag" id="hp-kr-interp-tag">Plan</div>
+            <div class="interp-text" id="hp-kr-interp-text">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetHipona()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== K ========== -->
+  <section class="panel" id="panel-k">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Potasyum Replasmanı</div>
+        <span class="card-tag">IV</span>
+      </div>
+      <p class="card-desc">Akut hipoK replasmanı. <strong>Önce idrar çıkışı + EKG monitör</strong>. Mg düşükse K düzelmez — birlikte ver.</p>
+      <div class="formula">Total = kg × doz (mEq/kg) · Süre içinde verilir</div>
+
+      <div class="notice">
+        <strong>Hız limitleri.</strong> Periferik: maks 0.3 mEq/kg/sa (40 mEq/L konsantrasyon). Santral: maks 0.5–1 mEq/kg/sa (max 80 mEq/L). EKG monitör zorunlu.
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Kilo <span class="unit">kg</span></label>
+          <input type="number" step="any" id="k-kg" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Doz <span class="unit">mEq/kg</span></label>
+          <select id="k-doz">
+            <option value="0.25">0.25 (hafif, oral tercih)</option>
+            <option value="0.5" selected>0.5 (orta)</option>
+            <option value="0.75">0.75</option>
+            <option value="1">1.0 (ağır, semptomatik)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Süre <span class="unit">saat</span></label>
+          <select id="k-sure">
+            <option value="1">1 saat</option>
+            <option value="2" selected>2 saat</option>
+            <option value="3">3 saat</option>
+            <option value="4">4 saat</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Yol</label>
+          <select id="k-yol">
+            <option value="peripheral" selected>Periferik (max 40 mEq/L)</option>
+            <option value="central">Santral (max 80 mEq/L)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result" id="k-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">Total K</span>
+          <span class="result-value" id="k-total">—</span>
+          <span class="result-sub">mEq</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Saatlik</span>
+          <span class="result-value mute" id="k-hour">—</span>
+          <span class="result-sub">mEq/sa</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Min dilüsyon</span>
+          <span class="result-value mute" id="k-dil">—</span>
+          <span class="result-sub">mL sıvı</span>
+        </div>
+        <div class="interp" id="k-interp">
+          <div class="interp-tag" id="k-interp-tag">Hız kontrolü</div>
+          <div class="interp-text" id="k-interp-text">—</div>
+        </div>
+        <div class="interp info">
+          <div class="interp-tag">İnce noktalar</div>
+          <div class="interp-text">
+            <strong>KCl mEq dönüşümü:</strong> %7.5 KCl → 1 mL = 1 mEq. %15 KCl → 1 mL = 2 mEq.<br>
+            <strong>Mg birlikte:</strong> HipoMg varsa K düzelmez. Eş zamanlı 25–50 mg/kg MgSO4.<br>
+            <strong>İzlem:</strong> EKG (T sivrileşmesi → bekle), 2 saatte K kontrolü.
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetK()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Mg / Ca / P ========== -->
+  <section class="panel" id="panel-mgcap">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Mg / Ca / P Replasmanı</div>
+        <span class="card-tag">IV</span>
+      </div>
+
+      <div class="seg" id="mc-seg">
+        <button class="seg-btn active" data-elec="mg">Mg</button>
+        <button class="seg-btn" data-elec="ca">Ca</button>
+        <button class="seg-btn" data-elec="p">P</button>
+      </div>
+
+      <!-- Mg -->
+      <div id="mc-mg">
+        <p class="card-desc">Magnezyum sülfat. Hız önemli — hızlı puşe → hipotansiyon, bradikardi.</p>
+        <div class="formula">MgSO4 25–50 mg/kg · max 2 g · 30–60 dk içinde</div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Kilo <span class="unit">kg</span></label>
+            <input type="number" step="any" id="mg-kg" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Doz <span class="unit">mg/kg</span></label>
+            <select id="mg-doz">
+              <option value="25" selected>25 mg/kg (rutin)</option>
+              <option value="50">50 mg/kg (ağır)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result" id="mg-result" style="display:none;">
+          <div class="result-row">
+            <span class="result-label">MgSO4</span>
+            <span class="result-value" id="mg-total">—</span>
+            <span class="result-sub">mg</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">%15 MgSO4 ampul</span>
+            <span class="result-value mute" id="mg-vol15">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">%50 MgSO4 ampul</span>
+            <span class="result-value mute" id="mg-vol50">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="interp">
+            <div class="interp-tag">Hazırlık</div>
+            <div class="interp-text">SF içinde dilüt et (~10 mg/mL hedef). 30–60 dakikada IV infüzyon. Aritmi/ağır hipoMg semptomu → daha yavaş (saatler).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ca -->
+      <div id="mc-ca" style="display:none;">
+        <p class="card-desc">Hipokalsemi tipi seç: <strong>glukonat</strong> periferik güvenli, <strong>klorür</strong> 3× elementer Ca içerir ama ekstravazasyon → nekroz (santral tercih).</p>
+        <div class="formula">Ca glukonat %10: 50–100 mg/kg · Ca klorür %10: 20 mg/kg</div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Kilo <span class="unit">kg</span></label>
+            <input type="number" step="any" id="ca-kg" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Tip</label>
+            <select id="ca-tip">
+              <option value="gluk" selected>Ca glukonat %10</option>
+              <option value="klor">Ca klorür %10 (santral)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Doz <span class="unit">mg/kg</span></label>
+            <input type="number" step="any" id="ca-doz" value="50" inputmode="decimal">
+          </div>
+        </div>
+
+        <div class="result" id="ca-result" style="display:none;">
+          <div class="result-row">
+            <span class="result-label">Toplam mg</span>
+            <span class="result-value mute" id="ca-mg">—</span>
+            <span class="result-sub">mg</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Hacim (%10)</span>
+            <span class="result-value" id="ca-vol">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Elementer Ca</span>
+            <span class="result-value mute" id="ca-elem">—</span>
+            <span class="result-sub">mg</span>
+          </div>
+          <div class="interp warn">
+            <div class="interp-tag">Hız & güvenlik</div>
+            <div class="interp-text">
+              <strong>10–30 dakikada</strong> infüzyon, EKG monitör (bradikardi, asistoli riski). Periferik yolda glukonat tercih — klorür → cilt nekrozu. Ca + bikarbonat <strong>aynı yoldan verme</strong> (presipitat).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- P -->
+      <div id="mc-p" style="display:none;">
+        <p class="card-desc">Hipofosfatemi replasmanı. <strong>K fosfat</strong> veya <strong>Na fosfat</strong> — K seviyesine göre seç.</p>
+        <div class="formula">P 0.15–0.33 mmol/kg · 6 saatte IV (yavaş)</div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Kilo <span class="unit">kg</span></label>
+            <input type="number" step="any" id="p-kg" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label>Doz <span class="unit">mmol/kg</span></label>
+            <select id="p-doz">
+              <option value="0.15" selected>0.15 (hafif)</option>
+              <option value="0.25">0.25 (orta)</option>
+              <option value="0.33">0.33 (ağır, P&lt;1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tip</label>
+            <select id="p-tip">
+              <option value="k" selected>K fosfat (1 mL = 3 mmol P + 4.4 mEq K)</option>
+              <option value="na">Na fosfat (1 mL = 3 mmol P + 4 mEq Na)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result" id="p-result" style="display:none;">
+          <div class="result-row">
+            <span class="result-label">Total P</span>
+            <span class="result-value" id="p-total">—</span>
+            <span class="result-sub">mmol</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Ampul hacmi</span>
+            <span class="result-value mute" id="p-vol">—</span>
+            <span class="result-sub">mL</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Yan iyon yükü</span>
+            <span class="result-value mute" id="p-ek">—</span>
+          </div>
+          <div class="interp warn">
+            <div class="interp-tag">Hız & güvenlik</div>
+            <div class="interp-text">
+              <strong>6 saatte yavaş</strong> infüzyon. Hızlı verirsen → hipokalsemi, aritmi, renal yetmezlik. Ca ile aynı yoldan verme (presipitat). K fosfat: K monitör + EKG. Refrakter hipoP → 0.5–1 mmol/kg'a çıkılabilir (yakın takip).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetMgCaP()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    sıvı · cep · v0.1 · pediatri
+  </div>
+
+</main>
+
+<script>
+/* ============================================================
+   SIVI · CEP — Pediatrik sıvı & elektrolit
+   ============================================================ */
+
+/* ---------- tabs ---------- */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+function fmt(n, d) {
+  if (!isFinite(n)) return '—';
+  if (d !== undefined) return n.toFixed(d);
+  if (n >= 100) return n.toFixed(0);
+  if (n >= 10) return n.toFixed(1);
+  if (n >= 1) return n.toFixed(2);
+  return n.toFixed(3);
+}
+
+/* ============================================================
+   1) İDAME — Holliday-Segar
+   ============================================================ */
+
+function hollidayHourly(kg) {
+  if (kg <= 10) return kg * 4;
+  if (kg <= 20) return 40 + (kg - 10) * 2;
+  return 60 + (kg - 20) * 1;
+}
+
+function hollidayDaily(kg) {
+  if (kg <= 10) return kg * 100;
+  if (kg <= 20) return 1000 + (kg - 10) * 50;
+  return 1500 + (kg - 20) * 20;
+}
+
+function computeIdame() {
+  const kg = parseFloat(document.getElementById('id-kg').value);
+  const ek = parseFloat(document.getElementById('id-ek').value);
+
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('id-result').style.display = 'none';
+    return;
+  }
+
+  const baseHour = hollidayHourly(kg);
+  const baseDay = hollidayDaily(kg);
+  const hour = baseHour * ek;
+  const day = baseDay * ek;
+
+  document.getElementById('id-result').style.display = 'block';
+  document.getElementById('id-hour').textContent = fmt(hour);
+  document.getElementById('id-day').textContent = fmt(day);
+
+  // Döküm
+  let breakdown = '';
+  if (kg <= 10) {
+    breakdown = `${kg} kg × 4 = ${fmt(baseHour)} mL/sa`;
+  } else if (kg <= 20) {
+    breakdown = `İlk 10 kg → 40 mL/sa · sonraki ${(kg - 10).toFixed(1)} kg × 2 = ${fmt((kg - 10) * 2)} mL/sa → toplam ${fmt(baseHour)} mL/sa`;
+  } else {
+    breakdown = `İlk 10 kg → 40 + sonraki 10 kg → 20 = 60 mL/sa · &gt;20 kg ${(kg - 20).toFixed(1)} kg × 1 = ${fmt(kg - 20)} mL/sa → toplam ${fmt(baseHour)} mL/sa`;
+  }
+  if (ek !== 1) {
+    breakdown += `<br>Ek faktör ×${ek} → <strong>${fmt(hour)} mL/sa</strong>`;
+  }
+  document.getElementById('id-breakdown').innerHTML = breakdown;
+
+  // Maks uyarı
+  if (hour > 100) {
+    document.getElementById('id-hour').classList.add('warn');
+  } else {
+    document.getElementById('id-hour').classList.remove('warn');
+  }
+}
+
+function resetIdame() {
+  document.getElementById('id-kg').value = '';
+  document.getElementById('id-ek').value = '1';
+  document.getElementById('id-result').style.display = 'none';
+}
+
+['id-kg', 'id-ek'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeIdame);
+  el.addEventListener('change', computeIdame);
+});
+
+/* ============================================================
+   2) DEFİSİT
+   ============================================================ */
+
+function computeDefisit() {
+  const kg = parseFloat(document.getElementById('df-kg').value);
+  const pct = parseFloat(document.getElementById('df-pct').value);
+  const hours = parseFloat(document.getElementById('df-hours').value);
+  const addIdame = parseInt(document.getElementById('df-add-idame').value);
+
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('df-result').style.display = 'none';
+    return;
+  }
+
+  const total = kg * pct * 10;
+  const idameHour = hollidayHourly(kg);
+  const defRate = total / hours;
+  const totalRate = defRate + (addIdame ? idameHour : 0);
+
+  document.getElementById('df-result').style.display = 'block';
+  document.getElementById('df-total').textContent = fmt(total);
+  document.getElementById('df-rate').textContent = fmt(totalRate);
+
+  let txt;
+  if (addIdame) {
+    txt = `Defisit ${fmt(total)} mL ÷ ${hours} sa = <strong>${fmt(defRate)} mL/sa</strong> (defisit) + <strong>${fmt(idameHour)} mL/sa</strong> (idame) = <strong>${fmt(totalRate)} mL/sa toplam</strong>.`;
+  } else {
+    txt = `Sadece defisit: ${fmt(total)} mL ÷ ${hours} sa = <strong>${fmt(defRate)} mL/sa</strong>. İdame ayrı planlanacak.`;
+  }
+  if (hours >= 48) {
+    txt += '<br><br><strong>Hipernatremi planı.</strong> 48–72 saatte yavaş ver. 4–6 saatte bir Na kontrolü. Maks düşüş 10–12 mEq/L/24h.';
+  }
+  if (pct >= 12) {
+    txt += '<br><br><strong>Şok kategorisinde.</strong> Önce 10–20 mL/kg bolus(lar), sonra defisit planına geç.';
+  }
+  document.getElementById('df-interp-text').innerHTML = txt;
+}
+
+function resetDefisit() {
+  document.getElementById('df-kg').value = '';
+  document.getElementById('df-pct').value = '5';
+  document.getElementById('df-hours').value = '24';
+  document.getElementById('df-add-idame').value = '1';
+  document.getElementById('df-result').style.display = 'none';
+}
+
+['df-kg', 'df-pct', 'df-hours', 'df-add-idame'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeDefisit);
+  el.addEventListener('change', computeDefisit);
+});
+
+/* ============================================================
+   3) ŞOK BOLUSU
+   ============================================================ */
+
+function computeSok() {
+  const kg = parseFloat(document.getElementById('sk-kg').value);
+  const vol = parseFloat(document.getElementById('sk-vol').value);
+
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('sk-result').style.display = 'none';
+    return;
+  }
+
+  const bolus = kg * vol;
+  document.getElementById('sk-result').style.display = 'block';
+  document.getElementById('sk-bolus').textContent = fmt(bolus);
+
+  // Kümülatif tablo
+  const tbody = document.getElementById('sk-tbody');
+  let rows = '';
+  for (let i = 1; i <= 3; i++) {
+    const cum = bolus * i;
+    const cumKg = vol * i;
+    let flag = '';
+    if (cumKg >= 60) flag = ` <span style="color:var(--crit);">→ inotrop başla</span>`;
+    else if (cumKg >= 40) flag = ` <span style="color:var(--warn);">→ inotrop hazır</span>`;
+    rows += `<tr>
+      <td>Bolus ${i}</td>
+      <td class="val">${fmt(cum)} mL</td>
+      <td class="val">${cumKg} mL/kg${flag}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = rows;
+}
+
+function resetSok() {
+  document.getElementById('sk-kg').value = '';
+  document.getElementById('sk-vol').value = '20';
+  document.getElementById('sk-result').style.display = 'none';
+}
+
+['sk-kg', 'sk-vol'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeSok);
+  el.addEventListener('change', computeSok);
+});
+
+/* ============================================================
+   4) HİPER Na — Adrogue-Madias
+   ============================================================ */
+
+document.getElementById('hn-inf').addEventListener('change', e => {
+  document.getElementById('hn-manual-wrap').style.display = e.target.value === '-1' ? 'flex' : 'none';
+  computeHiperna();
+});
+
+function computeHiperna() {
+  const kg = parseFloat(document.getElementById('hn-kg').value);
+  const tbwFactor = parseFloat(document.getElementById('hn-age').value);
+  const serum = parseFloat(document.getElementById('hn-serum').value);
+  const hedef = parseFloat(document.getElementById('hn-hedef').value);
+  let infNa;
+  const infSel = document.getElementById('hn-inf').value;
+  if (infSel === '-1') {
+    infNa = parseFloat(document.getElementById('hn-manual').value);
+  } else {
+    infNa = parseFloat(infSel);
+  }
+  const sure = parseFloat(document.getElementById('hn-sure').value);
+
+  if (!isFinite(kg) || kg <= 0 || !isFinite(serum) || !isFinite(infNa) || !isFinite(hedef) || hedef <= 0) {
+    document.getElementById('hn-result').style.display = 'none';
+    return;
+  }
+
+  const tbw = kg * tbwFactor;
+  const deltaPerL = (infNa - serum) / (tbw + 1);
+
+  // İnfüzat Na < serum Na olmalı (düşürmek için)
+  if (deltaPerL >= 0) {
+    document.getElementById('hn-result').style.display = 'block';
+    document.getElementById('hn-delta').textContent = fmt(deltaPerL);
+    document.getElementById('hn-vol').textContent = '—';
+    document.getElementById('hn-rate').textContent = '—';
+    document.getElementById('hn-interp-tag').textContent = 'Hata';
+    document.getElementById('hn-interp-text').innerHTML = `Seçilen infüzat Na'sı (${infNa}) serum Na'dan (${serum}) düşük değil. <strong>Düşürmek istiyorsan</strong> daha düşük Na'lı infüzat (D5W, D5 ¼ NaCl) seç.`;
+    document.getElementById('hn-interp').className = 'interp crit';
+    return;
+  }
+
+  const vol = (hedef / Math.abs(deltaPerL)) * 1000;
+  const rate = vol / sure;
+
+  document.getElementById('hn-result').style.display = 'block';
+  document.getElementById('hn-delta').textContent = fmt(deltaPerL);
+  document.getElementById('hn-vol').textContent = fmt(vol);
+  document.getElementById('hn-rate').textContent = fmt(rate);
+
+  // Yorum
+  let cls = '';
+  let tag = 'Plan';
+  let txt = `${sure} saatte ${fmt(vol)} mL infüzat (${fmt(rate)} mL/sa) → serum Na ${fmt(hedef)} mEq/L düşer (tahmin). Sonraki hedef: ${fmt(serum - hedef)} mEq/L.`;
+
+  const rate24 = hedef * (24 / sure);
+  if (rate24 > 12) {
+    cls = 'crit';
+    tag = 'Hızlı düşüş riski';
+    txt += `<br><br>24 saate yansıtıldığında düşüş ${fmt(rate24)} mEq/L. <strong>Maks 10–12 mEq/L/24h</strong> sınırını aşıyor. Süreyi uzat veya hedefi azalt.`;
+  } else if (hedef > 10 && sure < 24) {
+    cls = 'warn';
+    tag = 'Dikkat';
+    txt += `<br><br>${sure} saatte ${fmt(hedef)} mEq düşüş hızlı. Akut hipernatremi (&lt;48h gelişen) ise kabul edilebilir, kronik ise yavaşlat.`;
+  }
+
+  txt += `<br><br><strong>Devam eden serbest su kayıpları</strong> (DI, fototerapi, ateş, ishal) bu hesaba dahil değildir. Ek olarak ver. 4–6 saatte Na kontrolü zorunlu.`;
+
+  document.getElementById('hn-interp-tag').textContent = tag;
+  document.getElementById('hn-interp-text').innerHTML = txt;
+  document.getElementById('hn-interp').className = 'interp ' + cls;
+}
+
+function resetHiperna() {
+  document.getElementById('hn-kg').value = '';
+  document.getElementById('hn-serum').value = '';
+  document.getElementById('hn-hedef').value = '10';
+  document.getElementById('hn-inf').value = '77';
+  document.getElementById('hn-sure').value = '24';
+  document.getElementById('hn-manual-wrap').style.display = 'none';
+  document.getElementById('hn-result').style.display = 'none';
+}
+
+['hn-kg', 'hn-age', 'hn-serum', 'hn-hedef', 'hn-sure', 'hn-manual'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', computeHiperna);
+    el.addEventListener('change', computeHiperna);
+  }
+});
+
+/* ============================================================
+   5) HİPO Na
+   ============================================================ */
+
+// Mode switching
+document.querySelectorAll('#hp-seg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#hp-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.mode;
+    document.getElementById('hp-akut').style.display = mode === 'akut' ? 'block' : 'none';
+    document.getElementById('hp-kronik').style.display = mode === 'kronik' ? 'block' : 'none';
+  });
+});
+
+// Akut
+function computeHipoAkut() {
+  const kg = parseFloat(document.getElementById('hp-akut-kg').value);
+  const doz = parseFloat(document.getElementById('hp-akut-doz').value);
+
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('hp-akut-result').style.display = 'none';
+    return;
+  }
+
+  let vol = kg * doz;
+  if (vol > 100) vol = 100;
+  const naAmount = vol * 0.513; // %3 NaCl ≈ 513 mEq/L
+
+  document.getElementById('hp-akut-result').style.display = 'block';
+  document.getElementById('hp-akut-vol').textContent = fmt(vol);
+  document.getElementById('hp-akut-na').textContent = fmt(naAmount);
+}
+
+['hp-akut-kg', 'hp-akut-doz'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeHipoAkut);
+  el.addEventListener('change', computeHipoAkut);
+});
+
+// Kronik
+document.getElementById('hp-kr-inf').addEventListener('change', e => {
+  document.getElementById('hp-kr-manual-wrap').style.display = e.target.value === '-1' ? 'flex' : 'none';
+  computeHipoKronik();
+});
+
+function computeHipoKronik() {
+  const kg = parseFloat(document.getElementById('hp-kr-kg').value);
+  const tbwFactor = parseFloat(document.getElementById('hp-kr-age').value);
+  const serum = parseFloat(document.getElementById('hp-kr-serum').value);
+  const hedef = parseFloat(document.getElementById('hp-kr-hedef').value);
+  let infNa;
+  const infSel = document.getElementById('hp-kr-inf').value;
+  if (infSel === '-1') {
+    infNa = parseFloat(document.getElementById('hp-kr-manual').value);
+  } else {
+    infNa = parseFloat(infSel);
+  }
+  const sure = parseFloat(document.getElementById('hp-kr-sure').value);
+
+  if (!isFinite(kg) || kg <= 0 || !isFinite(serum) || !isFinite(infNa) || !isFinite(hedef) || hedef <= 0) {
+    document.getElementById('hp-kr-result').style.display = 'none';
+    return;
+  }
+
+  const tbw = kg * tbwFactor;
+  const deltaPerL = (infNa - serum) / (tbw + 1);
+
+  if (deltaPerL <= 0) {
+    document.getElementById('hp-kr-result').style.display = 'block';
+    document.getElementById('hp-kr-delta').textContent = fmt(deltaPerL);
+    document.getElementById('hp-kr-vol').textContent = '—';
+    document.getElementById('hp-kr-rate').textContent = '—';
+    document.getElementById('hp-kr-interp-tag').textContent = 'Hata';
+    document.getElementById('hp-kr-interp-text').innerHTML = `İnfüzat Na'sı (${infNa}) serum Na'dan (${serum}) yüksek değil. Yükseltmek için hipertonik solüsyon (%3 NaCl, %0.9 NaCl) seç.`;
+    document.getElementById('hp-kr-interp').className = 'interp crit';
+    return;
+  }
+
+  const vol = (hedef / deltaPerL) * 1000;
+  const rate = vol / sure;
+
+  document.getElementById('hp-kr-result').style.display = 'block';
+  document.getElementById('hp-kr-delta').textContent = fmt(deltaPerL);
+  document.getElementById('hp-kr-vol').textContent = fmt(vol);
+  document.getElementById('hp-kr-rate').textContent = fmt(rate);
+
+  let cls = '';
+  let tag = 'Plan';
+  let txt = `${sure} saatte ${fmt(vol)} mL infüzat (${fmt(rate)} mL/sa) → serum Na ${fmt(hedef)} mEq/L yükselir (tahmin).`;
+
+  const rate24 = hedef * (24 / sure);
+  if (rate24 > 8) {
+    cls = 'crit';
+    tag = 'ODS riski';
+    txt += `<br><br>24 saat hızı ${fmt(rate24)} mEq/L. <strong>Maks 8 mEq/L/24h sınırını aşıyor</strong>. <strong>Osmotik demiyelinizasyon</strong> riski. Süreyi uzat veya hedefi 6 mEq'a indir.`;
+  } else if (rate24 > 6) {
+    cls = 'warn';
+    tag = 'Sınırda';
+    txt += `<br><br>24 saat hızı ${fmt(rate24)} mEq/L. Üst sınırda. Hipo Na &lt; 48h değilse 6 mEq/L'da kal.`;
+  }
+
+  txt += `<br><br><strong>2 saatte Na kontrolü</strong>. Aşırı düzeltme olursa D5W ile gerile (rescue). Hipopotasemi varsa K replasmanı Na'yı da yükseltir — hesaba kat.`;
+
+  document.getElementById('hp-kr-interp-tag').textContent = tag;
+  document.getElementById('hp-kr-interp-text').innerHTML = txt;
+  document.getElementById('hp-kr-interp').className = 'interp ' + cls;
+}
+
+function resetHipona() {
+  ['hp-akut-kg', 'hp-kr-kg', 'hp-kr-serum'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('hp-kr-hedef').value = '6';
+  document.getElementById('hp-akut-doz').value = '3';
+  document.getElementById('hp-kr-inf').value = '513';
+  document.getElementById('hp-kr-sure').value = '24';
+  document.getElementById('hp-kr-manual-wrap').style.display = 'none';
+  document.getElementById('hp-akut-result').style.display = 'none';
+  document.getElementById('hp-kr-result').style.display = 'none';
+}
+
+['hp-kr-kg', 'hp-kr-age', 'hp-kr-serum', 'hp-kr-hedef', 'hp-kr-sure', 'hp-kr-manual'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', computeHipoKronik);
+    el.addEventListener('change', computeHipoKronik);
+  }
+});
+
+/* ============================================================
+   6) K REPLASMANI
+   ============================================================ */
+
+function computeK() {
+  const kg = parseFloat(document.getElementById('k-kg').value);
+  const doz = parseFloat(document.getElementById('k-doz').value);
+  const sure = parseFloat(document.getElementById('k-sure').value);
+  const yol = document.getElementById('k-yol').value;
+
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('k-result').style.display = 'none';
+    return;
+  }
+
+  const total = kg * doz;
+  const meqHour = total / sure;
+  const meqKgHour = meqHour / kg;
+
+  // Min dilüsyon (max 40 mEq/L periferik, 80 santral)
+  const maxConc = yol === 'central' ? 80 : 40;
+  const minDilution = (total / maxConc) * 1000;
+
+  document.getElementById('k-result').style.display = 'block';
+  document.getElementById('k-total').textContent = fmt(total);
+  document.getElementById('k-hour').textContent = fmt(meqHour);
+  document.getElementById('k-dil').textContent = fmt(minDilution);
+
+  // Hız kontrolü
+  const maxRate = yol === 'central' ? 1.0 : 0.3;
+  let cls = '';
+  let tag = 'Hız uygun';
+  let txt = `Hız: ${fmt(meqKgHour)} mEq/kg/sa (${yol === 'central' ? 'santral' : 'periferik'} sınırı ${maxRate}). Toplam ${fmt(total)} mEq, ${fmt(minDilution)} mL içinde dilüt et (max ${maxConc} mEq/L).`;
+
+  if (meqKgHour > maxRate) {
+    cls = 'crit';
+    tag = 'Hız sınırı aşıldı';
+    txt = `Hız ${fmt(meqKgHour)} mEq/kg/sa, ${yol === 'central' ? 'santral' : 'periferik'} limit ${maxRate}. <strong>Süreyi uzat veya yolu değiştir</strong>. Hızlı K → ölümcül aritmi.<br><br>${txt}`;
+  } else if (meqKgHour > maxRate * 0.75) {
+    cls = 'warn';
+    tag = 'Sınırda';
+    txt += `<br><br>Hız üst sınıra yakın. EKG sürekli monitör. K kontrolü 2 saatte.`;
+  }
+
+  document.getElementById('k-interp-tag').textContent = tag;
+  document.getElementById('k-interp-text').innerHTML = txt;
+  document.getElementById('k-interp').className = 'interp ' + cls;
+}
+
+function resetK() {
+  document.getElementById('k-kg').value = '';
+  document.getElementById('k-doz').value = '0.5';
+  document.getElementById('k-sure').value = '2';
+  document.getElementById('k-yol').value = 'peripheral';
+  document.getElementById('k-result').style.display = 'none';
+}
+
+['k-kg', 'k-doz', 'k-sure', 'k-yol'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeK);
+  el.addEventListener('change', computeK);
+});
+
+/* ============================================================
+   7) Mg / Ca / P
+   ============================================================ */
+
+document.querySelectorAll('#mc-seg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#mc-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const e = btn.dataset.elec;
+    document.getElementById('mc-mg').style.display = e === 'mg' ? 'block' : 'none';
+    document.getElementById('mc-ca').style.display = e === 'ca' ? 'block' : 'none';
+    document.getElementById('mc-p').style.display = e === 'p' ? 'block' : 'none';
+  });
+});
+
+// Mg
+function computeMg() {
+  const kg = parseFloat(document.getElementById('mg-kg').value);
+  const doz = parseFloat(document.getElementById('mg-doz').value);
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('mg-result').style.display = 'none';
+    return;
+  }
+  let total = kg * doz;
+  if (total > 2000) total = 2000; // max 2 g
+  const vol15 = total / 150;   // %15 → 150 mg/mL
+  const vol50 = total / 500;   // %50 → 500 mg/mL
+
+  document.getElementById('mg-result').style.display = 'block';
+  document.getElementById('mg-total').textContent = fmt(total);
+  document.getElementById('mg-vol15').textContent = fmt(vol15);
+  document.getElementById('mg-vol50').textContent = fmt(vol50);
+}
+
+['mg-kg', 'mg-doz'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeMg);
+  el.addEventListener('change', computeMg);
+});
+
+// Ca
+function computeCa() {
+  const kg = parseFloat(document.getElementById('ca-kg').value);
+  const tip = document.getElementById('ca-tip').value;
+  const doz = parseFloat(document.getElementById('ca-doz').value);
+  if (!isFinite(kg) || kg <= 0 || !isFinite(doz) || doz <= 0) {
+    document.getElementById('ca-result').style.display = 'none';
+    return;
+  }
+  let total = kg * doz;
+  const maxMg = tip === 'gluk' ? 2000 : 1000;
+  if (total > maxMg) total = maxMg;
+  const vol = total / 100;     // %10 = 100 mg/mL
+  // Elementer Ca: glukonat → 9.3% (93 mg/g), klorür → 27.3% (273 mg/g)
+  const elem = tip === 'gluk' ? total * 0.093 : total * 0.273;
+
+  document.getElementById('ca-result').style.display = 'block';
+  document.getElementById('ca-mg').textContent = fmt(total);
+  document.getElementById('ca-vol').textContent = fmt(vol);
+  document.getElementById('ca-elem').textContent = fmt(elem);
+}
+
+['ca-kg', 'ca-tip', 'ca-doz'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeCa);
+  el.addEventListener('change', computeCa);
+});
+
+// Doz default tip değişince güncelle
+document.getElementById('ca-tip').addEventListener('change', e => {
+  document.getElementById('ca-doz').value = e.target.value === 'gluk' ? 50 : 20;
+  computeCa();
+});
+
+// P
+function computeP() {
+  const kg = parseFloat(document.getElementById('p-kg').value);
+  const doz = parseFloat(document.getElementById('p-doz').value);
+  const tip = document.getElementById('p-tip').value;
+  if (!isFinite(kg) || kg <= 0) {
+    document.getElementById('p-result').style.display = 'none';
+    return;
+  }
+  const totalMmol = kg * doz;
+  const vol = totalMmol / 3;     // 1 mL = 3 mmol P
+  let ekLabel;
+  if (tip === 'k') {
+    const kEq = totalMmol * (4.4 / 3);
+    ekLabel = `K ${fmt(kEq)} mEq`;
+  } else {
+    const naEq = totalMmol * (4 / 3);
+    ekLabel = `Na ${fmt(naEq)} mEq`;
+  }
+
+  document.getElementById('p-result').style.display = 'block';
+  document.getElementById('p-total').textContent = fmt(totalMmol);
+  document.getElementById('p-vol').textContent = fmt(vol);
+  document.getElementById('p-ek').textContent = ekLabel;
+}
+
+['p-kg', 'p-doz', 'p-tip'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', computeP);
+  el.addEventListener('change', computeP);
+});
+
+function resetMgCaP() {
+  ['mg-kg', 'ca-kg', 'p-kg'].forEach(id => document.getElementById(id).value = '');
+  ['mg-result', 'ca-result', 'p-result'].forEach(id => document.getElementById(id).style.display = 'none');
+}
+</script>
+
+</body>
+</html>

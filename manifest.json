@@ -1,0 +1,25 @@
+{
+  "name": "Sıvı Cep — Pediatri",
+  "short_name": "Sıvı",
+  "description": "Pediatrik sıvı & elektrolit hesap aracı",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Cpath d='M96 36 C 70 80 56 100 56 124 a 40 40 0 0 0 80 0 C 136 100 122 80 96 36 z' fill='none' stroke='%237ee2c1' stroke-width='6'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230d1117'/%3E%3Cpath d='M256 96 C 190 210 154 260 154 330 a 102 102 0 0 0 204 0 C 358 260 322 210 256 96 z' fill='none' stroke='%237ee2c1' stroke-width='16'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
